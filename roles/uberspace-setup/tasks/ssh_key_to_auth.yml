@@ -9,7 +9,7 @@
   register: ssh_key_file
 
 - name: Add SSH key from file to authorized keys - {{ item.file }}
-  ansible.builtin.authorized_key:
+  ansible.posix.authorized_key:
     user: "{{ uberspace_user }}"
     state: "{{ item.state | default('present') }}"
     key: "{{ ssh_key_file.content | b64decode }}"

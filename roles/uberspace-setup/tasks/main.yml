@@ -2,44 +2,70 @@
 # ---------------------------------------------------------
 # WARN ABOUT POTENTIAL ISSUES
 # ---------------------------------------------------------
-- name: Run migration check for qmail files
-  ansible.builtin.command:
-    cmd: uberspace migration qmail status
-  changed_when: false
-  failed_when: false
-  register: migration_qmail_status
+- name: Run migration check for Uberspace
+  when: ansible_distribution == "CentOS"
+  block:
+    - name: Run migration check for qmail files
+      ansible.builtin.command:
+        cmd: uberspace migration qmail status
+      changed_when: false
+      failed_when: false
+      register: migration_qmail_status
 
-- name: Warn about qmail migration issues # noqa ignore-errors
-  ansible.builtin.fail:
-    msg: "WARNING: qmail migration check issues a warning. Find out issues with 'uberspace migration qmail check'"
-  when: migration_qmail_status.rc != 0
-  ignore_errors: true
+    - name: Warn about qmail migration issues # noqa ignore-errors
+      ansible.builtin.fail:
+        msg: "WARNING: qmail migration check issues a warning. Find out issues with 'uberspace migration qmail check'"
+      when: migration_qmail_status.rc != 0
+      ignore_errors: true
 
 # ---------------------------------------------------------
 # DOMAINS
 # ---------------------------------------------------------
-- name: Get all registered web domains
-  ansible.builtin.command:
-    cmd: uberspace web domain list
-  changed_when: false
-  register: web_domain_list_raw
+- name: Get registered domains (Uberspace 7)
+  when: ansible_distribution == "CentOS"
+  block:
+    - name: Get all registered web domains (Uberspace 7)
+      ansible.builtin.command:
+        cmd: uberspace web domain list
+      changed_when: false
+      register: web_domain_list_raw
 
-- name: Get all registered mail domains
-  ansible.builtin.command:
-    cmd: uberspace mail domain list
-  changed_when: false
-  register: mail_domain_list_raw
+    - name: Get all registered mail domains (Uberspace 7)
+      ansible.builtin.command:
+        cmd: uberspace mail domain list
+      changed_when: false
+      register: mail_domain_list_raw
 
-- name: Remove DNS warnings from domain lists
-  ansible.builtin.set_fact:
-    web_domain_list: "{{ web_domain_list_raw.stdout_lines | map('split', ' ') | map('first') | list }}"
-    mail_domain_list: "{{ mail_domain_list_raw.stdout_lines | map('split', ' ') | map('first') | list }}"
+    - name: Remove DNS warnings from domain lists (Uberspace 7)
+      ansible.builtin.set_fact:
+        web_domain_list: "{{ web_domain_list_raw.stdout_lines | map('split', ' ') | map('first') | list }}"
+        mail_domain_list: "{{ mail_domain_list_raw.stdout_lines | map('split', ' ') | map('first') | list }}"
+
+- name: Get registered domains (Uberspace 8)
+  when: ansible_distribution == "Archlinux"
+  block:
+    - name: Get all registered web domains (Uberspace 8)
+      ansible.builtin.command:
+        cmd: uberspace web domain list --json
+      changed_when: false
+      register: web_domain_list_raw
+
+    - name: Get all registered mail domains (Uberspace 8)
+      ansible.builtin.command:
+        cmd: uberspace mail domain list --json
+      changed_when: false
+      register: mail_domain_list_raw
+
+    - name: Parse domain lists from JSON (Uberspace 8)
+      ansible.builtin.set_fact:
+        web_domain_list: "{{ web_domain_list_raw.stdout | from_json | map(attribute='name') | list }}"
+        mail_domain_list: "{{ mail_domain_list_raw.stdout | from_json | map(attribute='name') | list }}"
 
 - name: Add web domain to Uberspace if not yet registered
   ansible.builtin.command:
     cmd: "uberspace web domain add {{ item }}"
   register: web_domain_add
-  changed_when: "' configuration has been adapted' in web_domain_add.stdout"
+  changed_when: "' configuration has been adapted' in web_domain_add.stdout or 'Added webdomain' in web_domain_add.stdout"
   when: item not in web_domain_list
   loop: "{{ web_domains }}"
 
@@ -47,15 +73,19 @@
   ansible.builtin.command:
     cmd: "uberspace mail domain add {{ item }}"
   register: mail_domain_add
-  changed_when: "' configuration has been adapted' in mail_domain_add.stdout"
+  changed_when: "' configuration has been adapted' in mail_domain_add.stdout or 'Added maildomain' in mail_domain_add.stdout"
   when: item not in mail_domain_list
   loop: "{{ mail_domains }}"
+
+- name: Add Uberspace 8 specific argument to deletion commands
+  ansible.builtin.set_fact:
+    domain_del_arg: "{{ '--force' if ansible_distribution == 'Archlinux' else '' }}"
 
 - name: Delete web domain from Uberspace if not configured locally
   ansible.builtin.command:
     cmd: "uberspace web domain del {{ item }}"
   register: web_domain_del
-  changed_when: "' configuration has been adapted' in web_domain_del.stdout"
+  changed_when: "' configuration has been adapted' in web_domain_del.stdout or 'Removed webdomain' in web_domain_del.stdout"
   when:
     - item not in web_domains
     - item != uberspace_user + ".uber.space"
@@ -65,7 +95,7 @@
   ansible.builtin.command:
     cmd: "uberspace mail domain del {{ item }}"
   register: mail_domain_del
-  changed_when: "' configuration is now adapted' in mail_domain_del.stdout"
+  changed_when: "' configuration is now adapted' in mail_domain_del.stdout or 'Removed maildomain' in mail_domain_del.stdout"
   when:
     - item not in mail_domains
     - item != uberspace_user + ".uber.space"
@@ -91,6 +121,7 @@
         user: "{{ uberspace_user }}"
         state: "{{ item.state | default('present') }}"
         key: "{{ item.key }}"
+        key_options: "{{ item.key_options | default(omit) }}"
       loop: "{{ authorized_keys.from_strings }}"
       tags: ssh
 
@@ -107,15 +138,35 @@
 # ---------------------------------------------------------
 - name: Ensure that all logging is enabled
   include_tasks: logs.yml
+  when: ansible_distribution == "CentOS"
   loop:
     - access
     - apache_error
     - php_error
 
+- name: Ensure that logging is enabled (Uberspace 8)
+  when: ansible_distribution == "Archlinux"
+  block:
+    - name: Get log status (Uberspace 8)
+      ansible.builtin.command:
+        cmd: uberspace web log list -J
+      changed_when: false
+      register: web_log_status
+
+    - name: Enable log (Uberspace 8)
+      ansible.builtin.command:
+        cmd: "uberspace web log enable {{ item.name }}"
+      changed_when: true
+      when: not (web_log_status.stdout | from_json)[item.flag]
+      loop:
+        - { name: caddy-access, flag: flag_log_web_access_json }
+        - { name: apache-error, flag: flag_log_apache_error }
+
 # ---------------------------------------------------------
 # MISC
 # ---------------------------------------------------------
 - name: Create symbolic link for virtual
+  when: ansible_distribution == "CentOS"
   ansible.builtin.file:
     src: "/var/www/virtual/{{ ansible_env.USER }}"
     dest: "{{ ansible_env.HOME }}/virtual"

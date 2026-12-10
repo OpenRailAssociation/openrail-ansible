@@ -1,5 +1,7 @@
 ---
 ssh_keys: []
-authorized_keys: []
+authorized_keys:
+  from_strings: []
+  from_files: []
 web_domains: []
 mail_domains: []
