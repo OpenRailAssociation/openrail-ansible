@@ -122,7 +122,7 @@
         state: "{{ item.state | default('present') }}"
         key: "{{ item.key }}"
         key_options: "{{ item.key_options | default(omit) }}"
-      loop: "{{ authorized_keys.from_strings }}"
+      loop: "{{ authorized_keys.from_strings | default([]) }}"
       tags: ssh
 
     - name: Ensure authorized keys are present (from authorized_keys.from_files list)
@@ -131,7 +131,7 @@
         file: ssh_key_to_auth.yml
         apply:
           tags: ssh
-      loop: "{{ authorized_keys.from_files }}"
+      loop: "{{ authorized_keys.from_files | default([]) }}"
 
 # ---------------------------------------------------------
 # LOGS
