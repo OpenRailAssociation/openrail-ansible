@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+[program:calendarorga]
+directory={{ calendarorga_dir }}
+command={{ ansible_env.HOME }}/.local/bin/calendarorga -c {{ calendarorga_dir }}/config.yaml -b {{ calendarorga_bind }}:{{ calendarorga_port }}
+autostart=yes
+autorestart=yes
+startsecs=30
+stopasgroup=true

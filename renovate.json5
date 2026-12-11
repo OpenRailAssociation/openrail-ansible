@@ -16,4 +16,15 @@
       enabled: false, // Disable updates for this package because it is not used in the project
     },
   ],
+  customManagers: [
+    {
+      customType: 'regex',
+      description: 'Update calendarorga_version in ansible host_vars files from PyPI',
+      managerFilePatterns: ['/(^|/)host_vars/.*\\.ya?ml$/'],
+      // At the start of a line, so that a commented-out example does not match
+      matchStrings: ['(?:^|\\n)calendarorga_version:\\s*"?v?(?<currentValue>\\d+\\.\\d+\\.\\d+)"?'],
+      depNameTemplate: 'calendar-orga',
+      datasourceTemplate: 'pypi',
+    },
+  ],
 }

@@ -1,0 +1,11 @@
+---
+# Order matters: a new service has to be read in before it can be restarted
+- name: Reload supervisord
+  community.general.supervisorctl:
+    name: calendarorga
+    state: present
+
+- name: Restart calendarorga
+  community.general.supervisorctl:
+    name: calendarorga
+    state: restarted

@@ -1,0 +1,146 @@
+---
+# ---------------------------------------------------------
+# CHECKS
+# ---------------------------------------------------------
+- name: Ensure this is an Uberspace 7 host (the service is run by supervisord)
+  ansible.builtin.assert:
+    that: ansible_distribution == "CentOS"
+    fail_msg: "The calendar-orga role is written for Uberspace 7 (supervisord). Uberspace 8 uses systemd user units."
+    quiet: true
+
+- name: Ensure the required settings are set
+  ansible.builtin.assert:
+    that: lookup('ansible.builtin.vars', item, default='') | length > 0
+    fail_msg: "{{ item }} must be set (secrets vault-encrypted in host_vars/*.sops.yml)"
+    quiet: true
+  loop:
+    - calendarorga_version
+    - calendarorga_web_domain
+    - calendarorga_secret_key
+    - calendarorga_caldav_url
+    - calendarorga_caldav_user
+    - calendarorga_caldav_app_password
+    - calendarorga_organizer_email
+    - calendarorga_oidc_issuer
+    - calendarorga_oidc_client_id
+    - calendarorga_oidc_client_secret
+    - calendarorga_calendars
+
+- name: Ensure the IMAP settings are complete
+  ansible.builtin.assert:
+    that: lookup('ansible.builtin.vars', item, default='') | length > 0
+    fail_msg: "{{ item }} must be set if calendarorga_imap_host is set"
+    quiet: true
+  loop:
+    - calendarorga_imap_user
+    - calendarorga_imap_password
+  when: calendarorga_imap_host is defined
+
+# The domain itself is managed by the uberspace-setup role, which also removes unlisted domains
+- name: Ensure the web domain is managed by uberspace-setup
+  ansible.builtin.assert:
+    that: calendarorga_web_domain in web_domains
+    fail_msg: "{{ calendarorga_web_domain }} must be listed in web_domains, or it is removed again by the uberspace-setup role"
+    quiet: true
+
+- name: Check that uv is installed
+  ansible.builtin.command:
+    cmd: uv --version
+  check_mode: false
+  changed_when: false
+  register: calendarorga_uv
+  failed_when: false
+
+- name: Ensure uv is available
+  ansible.builtin.assert:
+    that: calendarorga_uv.rc == 0
+    fail_msg: "uv is not installed for {{ uberspace_user }}. Install it first, see https://docs.astral.sh/uv/getting-started/installation/"
+    quiet: true
+
+# ---------------------------------------------------------
+# CONFIGURATION
+# ---------------------------------------------------------
+# The directory also holds the SQLite database (audit log) and the lock file of the cron job
+- name: Create the application directory
+  ansible.builtin.file:
+    path: "{{ calendarorga_dir }}"
+    state: directory
+    mode: "0700"
+
+# no_log: the diff would show the secrets
+- name: Deploy config.yaml
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: "{{ calendarorga_dir }}/config.yaml"
+    mode: "0600"
+  no_log: true
+  notify: Restart calendarorga
+
+# ---------------------------------------------------------
+# APPLICATION
+# ---------------------------------------------------------
+- name: Find out which version of calendar-orga is installed
+  ansible.builtin.command:
+    cmd: calendarorga-cli --version
+  check_mode: false
+  changed_when: false
+  failed_when: false
+  register: calendarorga_installed
+
+# uv tool install picks (and, if necessary, downloads) a Python that fulfils the requirements
+- name: Install/upgrade calendar-orga from PyPI using uv
+  ansible.builtin.command:
+    cmd: "uv tool install --force calendar-orga=={{ calendarorga_version }}"
+  when: calendarorga_installed.rc != 0 or (calendarorga_installed.stdout | trim).split()[-1] != (calendarorga_version | string)
+  changed_when: true
+  notify: Restart calendarorga
+
+# Creates the database on the first run, migrates it after upgrades. Does nothing otherwise.
+- name: Run the database migrations
+  ansible.builtin.command:
+    cmd: "calendarorga-cli -c {{ calendarorga_dir }}/config.yaml db upgrade"
+  register: calendarorga_db_upgrade
+  changed_when: "'Running upgrade' in calendarorga_db_upgrade.stderr"
+  notify: Restart calendarorga
+
+# ---------------------------------------------------------
+# SERVICE AND WEB
+# ---------------------------------------------------------
+- name: Deploy supervisord service
+  ansible.builtin.template:
+    src: calendarorga.ini.j2
+    dest: "{{ ansible_env.HOME }}/etc/services.d/calendarorga.ini"
+    mode: "0644"
+  notify:
+    - Reload supervisord
+    - Restart calendarorga
+
+- name: Create web backend for service
+  ansible.builtin.command:
+    cmd: "uberspace web backend set {{ calendarorga_web_domain }} --http --port {{ calendarorga_port }}"
+  changed_when: false
+
+# The service has to run before anything else uses it
+- name: Apply pending service changes
+  ansible.builtin.meta: flush_handlers
+
+# ---------------------------------------------------------
+# REPLIES BY EMAIL
+# ---------------------------------------------------------
+- name: Ensure the logs directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/logs"
+    state: directory
+    mode: "0755"
+
+# flock: no overlapping runs. The log is overwritten on each run, so that cron does not mail output
+# and nothing piles up. Removed again if the IMAP settings are removed.
+- name: Install the cron job that applies replies sent by email
+  ansible.builtin.cron:
+    name: Calendar Orga IMAP replies
+    minute: "{{ calendarorga_imap_cron_minute }}"
+    job: >-
+      flock -n {{ calendarorga_dir }}/imap.lock
+      {{ ansible_env.HOME }}/.local/bin/calendarorga-cli -c {{ calendarorga_dir }}/config.yaml imap-process
+      > {{ ansible_env.HOME }}/logs/calendarorga-imap.log 2>&1
+    state: "{{ 'present' if calendarorga_imap_host is defined else 'absent' }}"

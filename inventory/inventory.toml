@@ -1,2 +1,2 @@
-main.uberspace.openrailassociation.org = ["uberspace"]
+main.uberspace.openrailassociation.org = ["uberspace", "calendar_orga"]
 sites.uberspace.openrailassociation.org = ["uberspace", "uberspace_webdirs", "uberspace_web_preview"]

@@ -1,0 +1,47 @@
+#jinja2: lstrip_blocks:True,trim_blocks:True
+# {{ ansible_managed }}
+# Strings are written as JSON, which is valid YAML and safe for any character.
+
+# --- App -----------------------------------------------------------------------------------------
+SECRET_KEY: {{ calendarorga_secret_key | to_json }}
+{% if calendarorga_database_uri is defined %}
+DATABASE_URI: {{ calendarorga_database_uri | to_json }}
+{% endif %}
+TRUSTED_PROXIES: {{ calendarorga_trusted_proxies }}
+TIMEZONE: {{ calendarorga_timezone | to_json }}
+SESSION_HOURS: {{ calendarorga_session_hours }}
+{% if calendarorga_app_title is defined %}
+APP_TITLE: {{ calendarorga_app_title | to_json }}
+{% endif %}
+
+# --- CalDAV --------------------------------------------------------------------------------------
+CALDAV_URL: {{ calendarorga_caldav_url | to_json }}
+CALDAV_USER: {{ calendarorga_caldav_user | to_json }}
+CALDAV_APP_PASSWORD: {{ calendarorga_caldav_app_password | to_json }}
+ORGANIZER_EMAIL: {{ calendarorga_organizer_email | to_json }}
+{% if calendarorga_organizer_name is defined %}
+ORGANIZER_NAME: {{ calendarorga_organizer_name | to_json }}
+{% endif %}
+
+# --- OIDC ----------------------------------------------------------------------------------------
+OIDC_ISSUER: {{ calendarorga_oidc_issuer | to_json }}
+OIDC_CLIENT_ID: {{ calendarorga_oidc_client_id | to_json }}
+OIDC_CLIENT_SECRET: {{ calendarorga_oidc_client_secret | to_json }}
+{% if calendarorga_oidc_groups_claim is defined %}
+OIDC_GROUPS_CLAIM: {{ calendarorga_oidc_groups_claim | to_json }}
+{% endif %}
+
+# --- Calendars -----------------------------------------------------------------------------------
+CALENDARS:
+{{ calendarorga_calendars | to_nice_yaml(indent=2, sort_keys=False) | indent(2, first=True) }}
+
+# --- IMAP ----------------------------------------------------------------------------------------
+{% if calendarorga_imap_host is defined %}
+IMAP_HOST: {{ calendarorga_imap_host | to_json }}
+IMAP_PORT: {{ calendarorga_imap_port }}
+IMAP_USER: {{ calendarorga_imap_user | to_json }}
+IMAP_PASSWORD: {{ calendarorga_imap_password | to_json }}
+IMAP_FOLDER: {{ calendarorga_imap_folder | to_json }}
+IMAP_PROCESSED_FOLDER: {{ calendarorga_imap_processed_folder | to_json }}
+IMAP_LOOKBACK_DAYS: {{ calendarorga_imap_lookback_days }}
+{% endif %}

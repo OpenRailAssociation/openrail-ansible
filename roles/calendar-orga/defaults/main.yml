@@ -1,0 +1,45 @@
+---
+# Calendar Orga (https://github.com/OpenRailAssociation/calendar-orga) on an Uberspace 7 host,
+# run by supervisord, installed from PyPI with uv.
+#
+# Required, no defaults. Put secrets in host_vars/<host>.sops.yml, the rest in host_vars/<host>.yml:
+#
+#   calendarorga_version: "0.1.0"                   # PyPI release to install
+#   calendarorga_web_domain: calendar.example.org   # must also be listed in web_domains
+#   calendarorga_secret_key: ""                     # secret, at least 32 characters
+#   calendarorga_caldav_url: https://cloud.example.org/remote.php/dav
+#   calendarorga_caldav_user: community-orga
+#   calendarorga_caldav_app_password: ""            # secret
+#   calendarorga_organizer_email: community-orga@example.org
+#   calendarorga_oidc_issuer: https://auth.example.org/application/o/calendarorga/
+#   calendarorga_oidc_client_id: ""
+#   calendarorga_oidc_client_secret: ""             # secret
+#   calendarorga_calendars:                         # see config.example.yaml of the app
+#     - id: public
+#       name: Public events
+#       url: https://cloud.example.org/remote.php/dav/calendars/community-orga/public/
+#       groups: [openrail-team]
+#
+# Optional, no defaults (the app has its own): calendarorga_organizer_name, calendarorga_app_title,
+# calendarorga_database_uri, calendarorga_oidc_groups_claim.
+#
+# Replies by email (cron job `imap-process`). Not set up unless calendarorga_imap_host is set,
+# then also set calendarorga_imap_user and calendarorga_imap_password (secret):
+#
+#   calendarorga_imap_host: imap.example.org
+
+calendarorga_dir: "{{ ansible_env.HOME }}/.config/calendarorga"
+calendarorga_port: 5263
+# Uberspace 7 web backends reach the app on all interfaces. The app has its own login, and the
+# port is not open to the internet, but other users on the same host can reach it.
+calendarorga_bind: "0.0.0.0"
+
+calendarorga_trusted_proxies: 1
+calendarorga_timezone: "Europe/Berlin"
+calendarorga_session_hours: 8
+
+calendarorga_imap_port: 993
+calendarorga_imap_folder: INBOX
+calendarorga_imap_processed_folder: Processed
+calendarorga_imap_lookback_days: 30
+calendarorga_imap_cron_minute: "*/5"

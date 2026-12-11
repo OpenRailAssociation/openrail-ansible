@@ -6,7 +6,23 @@ authorized_keys:
 
 web_domains:
   - main.uberspace.openrailassociation.org
+  - calorga.openrailassociation.org
 
 mail_domains:
   - openrailassociation.org
   - openrailfoundation.org
+
+# CALENDAR ORGA
+calendarorga_version: "0.1.0"
+calendarorga_web_domain: calorga.openrailassociation.org
+calendarorga_app_title: OpenRail Calendar Orga
+calendarorga_caldav_url: https://share.openrailassociation.org/remote.php/dav
+calendarorga_caldav_user: community-orga
+calendarorga_organizer_name: OpenRail Community Organizer
+calendarorga_oidc_issuer: https://auth.openrailassociation.org/application/o/calendar-orga-test/
+calendarorga_calendars:
+  - id: test-1
+    name: Test Calendar 1
+    url: https://share.openrailassociation.org/remote.php/dav/calendars/community-orga/test-calendar-1/
+    groups: ["OpenRail Team"]
+calendarorga_imap_host: leo.uberspace.de

@@ -41,6 +41,15 @@
         - web-preview
       when: inventory_hostname in groups["uberspace_web_preview"]
 
+    - name: Set up Calendar Orga
+      include_role:
+        name: calendar-orga
+        apply:
+          tags: calendar-orga
+      tags:
+        - calendar-orga
+      when: inventory_hostname in groups["calendar_orga"]
+
 - name: Set up machines
   hosts: servers
   remote_user: root
