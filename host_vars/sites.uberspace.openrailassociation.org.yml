@@ -6,8 +6,10 @@ ssh_keys:
     comment: "hack4rail-deploy@uberspace1"
   - file: nge_ed25519
     comment: "nge-deploy@uberspace1"
-  - file: osrd_ed25519
-    comment: "osrd-deploy@uberspace1"
+  - file: osrdui_ed25519
+    comment: "osrdui-deploy@uberspace1"
+  - file: osrdweb_ed25519
+    comment: "osrdweb-deploy@sites"
   - file: web_deploy_action_ed25519
     comment: "web-deploy-action@uberspace1"
 
@@ -18,7 +20,8 @@ authorized_keys:
     - file: githubworkflow_ed25519
     - file: hack4rail_ed25519
     - file: nge_ed25519
-    - file: osrd_ed25519
+    - file: osrdui_ed25519
+    - file: osrdweb_ed25519
     - file: web_deploy_action_ed25519
 
 web_directories:
