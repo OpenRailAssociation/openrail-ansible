@@ -45,3 +45,12 @@ IMAP_FOLDER: {{ calendarorga_imap_folder | to_json }}
 IMAP_PROCESSED_FOLDER: {{ calendarorga_imap_processed_folder | to_json }}
 IMAP_LOOKBACK_DAYS: {{ calendarorga_imap_lookback_days }}
 {% endif %}
+
+# --- SMTP ----------------------------------------------------------------------------------------
+{% if calendarorga_smtp_host is defined %}
+SMTP_HOST: {{ calendarorga_smtp_host | to_json }}
+SMTP_PORT: {{ calendarorga_smtp_port }}
+SMTP_USER: {{ calendarorga_smtp_user | to_json }}
+SMTP_PASSWORD: {{ calendarorga_smtp_password | to_json }}
+SMTP_SECURITY: {{ calendarorga_smtp_security | to_json }}
+{% endif %}

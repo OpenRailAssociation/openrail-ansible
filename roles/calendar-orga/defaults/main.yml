@@ -43,3 +43,6 @@ calendarorga_imap_folder: INBOX
 calendarorga_imap_processed_folder: Processed
 calendarorga_imap_lookback_days: 30
 calendarorga_imap_cron_minute: "*/5"
+
+calendarorga_smtp_port: 587
+calendarorga_smtp_security: "starttls"

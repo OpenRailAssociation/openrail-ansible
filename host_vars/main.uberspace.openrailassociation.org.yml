@@ -26,3 +26,4 @@ calendarorga_calendars:
     url: https://share.openrailassociation.org/remote.php/dav/calendars/community-orga/test-calendar-1/
     groups: ["OpenRail Team"]
 calendarorga_imap_host: leo.uberspace.de
+calendarorga_smtp_host: leo.uberspace.de
