@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-PREVIEW_DIR = "/var/www/virtual/openrail/web-preview.openrailassociation.org"
+PREVIEW_DIR = "/var/www/virtual/{{ uberspace_user }}/web-preview.openrailassociation.org"
 
 # Directory prefix (see dir_preview_subdir in the workflows) -> GitHub repository
 REPOS = {

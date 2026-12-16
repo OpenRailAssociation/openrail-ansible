@@ -15,8 +15,8 @@
     - logs
 
 - name: Deploy web preview cleanup script
-  ansible.builtin.copy:
-    src: cleanup-web-previews.py
+  ansible.builtin.template:
+    src: cleanup-web-previews.py.j2
     dest: "{{ ansible_env.HOME }}/bin/cleanup-web-previews.py"
     mode: "0755"
 
