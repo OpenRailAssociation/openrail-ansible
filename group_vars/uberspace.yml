@@ -1,1 +1,4 @@
 ---
+# Default SSH key to be used for authorized keys
+default_ssh_key_techadmin: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG6temr5ayLJLhqcee+bqB7pJHswwUVb4kSzV7DzSMFR max.mehl@DB/OpenRail
+default_ssh_key_icinga: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIhk8laVZ0tcSCcOgFuXI4g0wWBhUyn1SrqU4BvfpC4k icinga@m.mehl.mx

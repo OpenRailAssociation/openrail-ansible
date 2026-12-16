@@ -15,7 +15,9 @@ uberspace_ssh_keys:
 
 uberspace_authorized_keys:
   from_strings:
-    - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG6temr5ayLJLhqcee+bqB7pJHswwUVb4kSzV7DzSMFR max.mehl@DB/OpenRail"
+    - key: "{{ default_ssh_key_techadmin }}"
+    - key: "{{ default_ssh_key_icinga }}"
+      key_options: 'restrict,command="/home/{{ uberspace_user }}/icinga-check.sh"'
   from_files:
     - file: githubworkflow_ed25519
     - file: hack4rail_ed25519

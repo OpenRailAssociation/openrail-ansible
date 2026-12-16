@@ -23,6 +23,15 @@
         - setup
         - ssh
 
+    - name: Manage Uberspace Icinga client
+      include_role:
+        name: mxmehl.uberspace.monitoring
+        apply:
+          tags: monitoring
+      tags:
+        - monitoring
+      when: inventory_hostname in groups["uberspace_monitoring"]
+
     - name: Manage Uberspace web directories
       include_role:
         name: mxmehl.uberspace.webdirs
