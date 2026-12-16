@@ -36,27 +36,6 @@
     - calendarorga_imap_password
   when: calendarorga_imap_host is defined
 
-# The domain itself is managed by the mxmehl.uberspace.setup role, which also removes unlisted domains
-- name: Ensure the web domain is managed by mxmehl.uberspace.setup
-  ansible.builtin.assert:
-    that: calendarorga_web_domain in uberspace_web_domains
-    fail_msg: "{{ calendarorga_web_domain }} must be listed in uberspace_web_domains, or it is removed again by the mxmehl.uberspace.setup role"
-    quiet: true
-
-- name: Check that uv is installed
-  ansible.builtin.command:
-    cmd: uv --version
-  check_mode: false
-  changed_when: false
-  register: calendarorga_uv
-  failed_when: false
-
-- name: Ensure uv is available
-  ansible.builtin.assert:
-    that: calendarorga_uv.rc == 0
-    fail_msg: "uv is not installed for {{ uberspace_user }}. Install it first, see https://docs.astral.sh/uv/getting-started/installation/"
-    quiet: true
-
 # ---------------------------------------------------------
 # CONFIGURATION
 # ---------------------------------------------------------
@@ -74,55 +53,41 @@
     dest: "{{ calendarorga_dir }}/config.yaml"
     mode: "0600"
   no_log: true
-  notify: Restart calendarorga
+  register: calendarorga_config
 
 # ---------------------------------------------------------
 # APPLICATION
 # ---------------------------------------------------------
-- name: Find out which version of calendar-orga is installed
-  ansible.builtin.command:
-    cmd: calendarorga-cli --version
-  check_mode: false
-  changed_when: false
-  failed_when: false
-  register: calendarorga_installed
-
-# uv tool install picks (and, if necessary, downloads) a Python that fulfils the requirements
-- name: Install/upgrade calendar-orga from PyPI using uv
-  ansible.builtin.command:
-    cmd: "uv tool install --refresh --force calendar-orga=={{ calendarorga_version }}"
-  when: calendarorga_installed.rc != 0 or (calendarorga_installed.stdout | trim).split()[-1] != (calendarorga_version | string)
-  changed_when: true
-  notify: Restart calendarorga
-
-# Creates the database on the first run, migrates it after upgrades. Does nothing otherwise.
-- name: Run the database migrations
-  ansible.builtin.command:
-    cmd: "calendarorga-cli -c {{ calendarorga_dir }}/config.yaml db upgrade"
-  register: calendarorga_db_upgrade
-  changed_when: "'Running upgrade' in calendarorga_db_upgrade.stderr"
-  notify: Restart calendarorga
+# Installs/upgrades from PyPI with uv and creates/migrates the database
+- name: Install calendar-orga
+  ansible.builtin.include_role:
+    name: mxmehl.uberspace.python_package
+  vars:
+    uberspace_python_package_name: calendar-orga
+    uberspace_python_package_version: "{{ calendarorga_version }}"
+    uberspace_python_package_migrate_cmd: "calendarorga-cli -c {{ calendarorga_dir }}/config.yaml db upgrade"
 
 # ---------------------------------------------------------
 # SERVICE AND WEB
 # ---------------------------------------------------------
-- name: Deploy supervisord service
-  ansible.builtin.template:
-    src: calendarorga.ini.j2
-    dest: "{{ ansible_env.HOME }}/etc/services.d/calendarorga.ini"
-    mode: "0644"
-  notify:
-    - Reload supervisord
-    - Restart calendarorga
+# The service has to run before anything else uses it
+- name: Run calendar-orga with supervisord
+  ansible.builtin.include_role:
+    name: mxmehl.uberspace.supervisord
+  vars:
+    uberspace_supervisord_name: calendarorga
+    uberspace_supervisord_directory: "{{ calendarorga_dir }}"
+    uberspace_supervisord_command: >-
+      {{ ansible_env.HOME }}/.local/bin/calendarorga -c {{ calendarorga_dir }}/config.yaml
+      -b {{ calendarorga_bind }}:{{ calendarorga_port }}
+    uberspace_supervisord_restart: "{{ calendarorga_config is changed or uberspace_python_package_changed }}"
 
 - name: Create web backend for service
-  ansible.builtin.command:
-    cmd: "uberspace web backend set {{ calendarorga_web_domain }} --http --port {{ calendarorga_port }}"
-  changed_when: false
-
-# The service has to run before anything else uses it
-- name: Apply pending service changes
-  ansible.builtin.meta: flush_handlers
+  ansible.builtin.include_role:
+    name: mxmehl.uberspace.web_backend
+  vars:
+    uberspace_web_backend_domain: "{{ calendarorga_web_domain }}"
+    uberspace_web_backend_port: "{{ calendarorga_port }}"
 
 # ---------------------------------------------------------
 # REPLIES BY EMAIL
