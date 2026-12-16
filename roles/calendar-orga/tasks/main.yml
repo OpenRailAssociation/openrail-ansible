@@ -90,7 +90,7 @@
 # uv tool install picks (and, if necessary, downloads) a Python that fulfils the requirements
 - name: Install/upgrade calendar-orga from PyPI using uv
   ansible.builtin.command:
-    cmd: "uv tool install --force calendar-orga=={{ calendarorga_version }}"
+    cmd: "uv tool install --refresh --force calendar-orga=={{ calendarorga_version }}"
   when: calendarorga_installed.rc != 0 or (calendarorga_installed.stdout | trim).split()[-1] != (calendarorga_version | string)
   changed_when: true
   notify: Restart calendarorga
