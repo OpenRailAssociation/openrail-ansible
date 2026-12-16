@@ -36,11 +36,11 @@
     - calendarorga_imap_password
   when: calendarorga_imap_host is defined
 
-# The domain itself is managed by the uberspace-setup role, which also removes unlisted domains
-- name: Ensure the web domain is managed by uberspace-setup
+# The domain itself is managed by the mxmehl.uberspace.setup role, which also removes unlisted domains
+- name: Ensure the web domain is managed by mxmehl.uberspace.setup
   ansible.builtin.assert:
-    that: calendarorga_web_domain in web_domains
-    fail_msg: "{{ calendarorga_web_domain }} must be listed in web_domains, or it is removed again by the uberspace-setup role"
+    that: calendarorga_web_domain in uberspace_web_domains
+    fail_msg: "{{ calendarorga_web_domain }} must be listed in uberspace_web_domains, or it is removed again by the mxmehl.uberspace.setup role"
     quiet: true
 
 - name: Check that uv is installed

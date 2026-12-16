@@ -5,7 +5,7 @@
 # Required, no defaults. Put secrets in host_vars/<host>.sops.yml, the rest in host_vars/<host>.yml:
 #
 #   calendarorga_version: "0.1.0"                   # PyPI release to install
-#   calendarorga_web_domain: calendar.example.org   # must also be listed in web_domains
+#   calendarorga_web_domain: calendar.example.org   # must also be listed in uberspace_web_domains
 #   calendarorga_secret_key: ""                     # secret, at least 32 characters
 #   calendarorga_caldav_url: https://cloud.example.org/remote.php/dav
 #   calendarorga_caldav_user: community-orga

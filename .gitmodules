@@ -19,3 +19,6 @@
 [submodule "roles/fail2ban"]
 	path = roles/fail2ban
 	url = https://github.com/robertdebock/ansible-role-fail2ban
+[submodule "collections/ansible_collections/mxmehl/uberspace"]
+	path = collections/ansible_collections/mxmehl/uberspace
+	url = https://github.com/mxmehl/ansible-uberspace.git

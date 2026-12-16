@@ -8,7 +8,7 @@
   tasks:
     - name: Run optional maintenance commands
       include_role:
-        name: uberspace-maintenance
+        name: mxmehl.uberspace.maintenance
       tags:
         - ips
         - maintenance
@@ -16,7 +16,7 @@
 
     - name: Setup Uberspace
       include_role:
-        name: uberspace-setup
+        name: mxmehl.uberspace.setup
         apply:
           tags: setup
       tags:
@@ -25,7 +25,7 @@
 
     - name: Manage Uberspace web directories
       include_role:
-        name: uberspace-webdirs
+        name: mxmehl.uberspace.webdirs
         apply:
           tags: webdirs
       tags:

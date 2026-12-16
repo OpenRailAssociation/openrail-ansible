@@ -1,5 +1,7 @@
 ---
 collections:
   - name: community.docker
+  - name: community.general
+  - name: community.sops
   - name: community.crypto
   - name: ansible.posix

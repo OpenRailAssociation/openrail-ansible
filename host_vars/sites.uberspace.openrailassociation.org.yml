@@ -1,5 +1,5 @@
 uberspace_user: "orasites"
-ssh_keys:
+uberspace_ssh_keys:
   - file: githubworkflow_ed25519
     comment: "github-workflow@uberspace1"
   - file: hack4rail_ed25519
@@ -13,7 +13,7 @@ ssh_keys:
   - file: web_deploy_action_ed25519
     comment: "web-deploy-action@uberspace1"
 
-authorized_keys:
+uberspace_authorized_keys:
   from_strings:
     - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG6temr5ayLJLhqcee+bqB7pJHswwUVb4kSzV7DzSMFR max.mehl@DB/OpenRail"
   from_files:
@@ -24,10 +24,10 @@ authorized_keys:
     - file: osrdweb_ed25519
     - file: web_deploy_action_ed25519
 
-web_directories:
+uberspace_web_directories:
   chat.openrailassociation.org:
     files:
-      - src: chat/htaccess
+      - src: webdir/chat/htaccess
         dest: .htaccess
   hack4rail.org:
   hack4rail.openrailassociation.org:
@@ -36,9 +36,9 @@ web_directories:
     link: hack4rail.org
   link.openrailassociation.org:
     files:
-      - src: link/htaccess
+      - src: webdir/link/htaccess
         dest: .htaccess
-      - src: link/index.html
+      - src: webdir/link/index.html
         dest: index.html
   l.openrailassociation.org:
     link: link.openrailassociation.org
@@ -47,10 +47,10 @@ web_directories:
   web-deployment-action.openrailassociation.org:
   web-preview.openrailassociation.org:
     files:
-      - src: robots-disallow-all.txt
+      - src: webdir/robots-disallow-all.txt
         dest: robots.txt
 
-web_domains:
+uberspace_web_domains:
   - sites.uberspace.openrailassociation.org
   - openrailassociation.org
   - www.openrailassociation.org
