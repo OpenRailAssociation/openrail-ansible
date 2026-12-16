@@ -13,7 +13,7 @@ mail_domains:
   - openrailfoundation.org
 
 # CALENDAR ORGA
-calendarorga_version: "0.3.0"
+calendarorga_version: "0.4.0"
 calendarorga_web_domain: calorga.openrailassociation.org
 calendarorga_app_title: OpenRail Calendar Orga
 calendarorga_caldav_url: https://share.openrailassociation.org/remote.php/dav
