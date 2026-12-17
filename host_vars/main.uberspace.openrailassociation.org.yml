@@ -21,11 +21,15 @@ calendarorga_app_title: OpenRail Calendar Orga
 calendarorga_caldav_url: https://share.openrailassociation.org/remote.php/dav
 calendarorga_caldav_user: community-orga
 calendarorga_organizer_name: OpenRail Community Organizer
-calendarorga_oidc_issuer: https://auth.openrailassociation.org/application/o/calendar-orga-test/
+calendarorga_oidc_issuer: https://auth.openrailassociation.org/application/o/calendar-organization/
 calendarorga_calendars:
-  - id: test-1
-    name: Test Calendar 1
-    url: https://share.openrailassociation.org/remote.php/dav/calendars/community-orga/test-calendar-1/
+  - id: internal
+    name: OpenRail Internal Events
+    url: https://share.openrailassociation.org/remote.php/dav/calendars/community-orga/openrail-internal/
+    groups: ["OpenRail Team"]
+  - id: public
+    name: OpenRail Public Events
+    url: https://share.openrailassociation.org/remote.php/dav/calendars/community-orga/openrail-public/
     groups: ["OpenRail Team"]
 calendarorga_imap_host: leo.uberspace.de
 calendarorga_smtp_host: leo.uberspace.de
