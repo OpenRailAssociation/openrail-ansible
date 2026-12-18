@@ -1,2 +1,3 @@
 main.uberspace.openrailassociation.org = ["uberspace", "uberspace_monitoring", "calendar_orga"]
 sites.uberspace.openrailassociation.org = ["uberspace", "uberspace_monitoring", "uberspace_webdirs", "uberspace_web_preview"]
+gtfs.uberspace.openrailassociation.org = ["uberspace", "uberspace_monitoring"]
