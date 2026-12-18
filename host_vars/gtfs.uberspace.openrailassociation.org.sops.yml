@@ -1,0 +1,16 @@
+uberspace_mail_inquiry_password: ENC[AES256_GCM,data:HhNWqc2jWqZLSuJRWEDwkDggeEvueklb,iv:GpV6EWTSabzXE1/kV17XJN83AaB8Jn/5w+h5C1XV7qw=,tag:HWWTfohlB16ZyoW/aoBA6A==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZQlR6T2hTZUVWdFJZME1Q
+            Qytpb2NNV2duTE8xWFdidVNXTXZKTU9COWlFCmpnU3Nzd3NueUV2QkFEUk1MRXNJ
+            SUxubWpKNGpoL1ZuRi96NGdRMzBDWG8KLS0tIHZER3VVaG0zaWRENkxlajFxc2RG
+            WnU0aVFJYmFXbjZJTzloUVNzQ21VL3MKzUEb7GvmnFpXm3gTVNiv3ZTQ4wBnjePz
+            3y+ul9Gk1rkLoeXSzmtj5YlhULhhh/ZNN/BTZWnK2wTFP7UswO+itw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1ctnta45dt56nwqhv0787jzv2c69zuzkfry4a5pcsx8t8trahju3q8av6q9
+    lastmodified: "2026-12-18T12:56:48Z"
+    mac: ENC[AES256_GCM,data:ajOHeVUPmb3kgicGOBZn8XHOL+mQji+tlq/XejoHsgSG8OZrA+srL0YJu71ina+eqDceCIEJSZOUA1tuKNX8q5uu0Ar3+ANWv0ckzImfUhPnSSsUYemtrIYaxe6gpzSsW3LbVOV6iuc/yUWx0BWROIVBN4lgHPvEN6PUetdo6tc=,iv:UHD+Ll1EKAy08NF5X8lgk6s6/+dJ3J4SUId+Ngsxq24=,tag:jSb+H31mJ/gw/MW0cNqcjg==,type:str]
+    unencrypted_suffix: _unencrypted
+    version: 3.13.3
