@@ -23,6 +23,17 @@
         - setup
         - ssh
 
+    - name: Manage Uberspace mail addresses
+      include_role:
+        name: mxmehl.uberspace.mail
+        apply:
+          tags: mail
+      tags:
+        - mail
+      when:
+        - uberspace_mail_accounts is defined
+        - uberspace_mail_accounts | length > 0
+
     - name: Manage Uberspace Icinga client
       include_role:
         name: mxmehl.uberspace.monitoring
@@ -39,7 +50,8 @@
           tags: webdirs
       tags:
         - webdirs
-      when: inventory_hostname in groups["uberspace_webdirs"]
+      when:
+        - uberspace_web_directories | default({}) | length > 0
 
     - name: Clean up web previews of closed PRs
       include_role:
@@ -48,7 +60,8 @@
           tags: web-preview
       tags:
         - web-preview
-      when: inventory_hostname in groups["uberspace_web_preview"]
+      when:
+        - web_preview_github_token | default('') | length > 0
 
     - name: Set up Calendar Orga
       include_role:
