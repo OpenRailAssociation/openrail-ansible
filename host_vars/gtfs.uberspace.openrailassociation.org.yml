@@ -16,12 +16,18 @@ uberspace_authorized_keys:
 uberspace_web_domains:
   - gtfs.uberspace.openrailassociation.org
   - gtfs.zone
+  - www.gtfs.zone
   - edit.gtfs.zone
   - diff.gtfs.zone
   - sites.gtfs.zone
   - viz.rt.gtfs.zone
   - accuracy.rt.gtfs.zone
   - manage.rt.gtfs.zone
+
+# www.gtfs.zone shares the homepage's directory; its .htaccess redirects to the apex
+uberspace_web_directories:
+  www.gtfs.zone:
+    link: gtfs.zone
 
 uberspace_mail_domains:
   - gtfs.zone
