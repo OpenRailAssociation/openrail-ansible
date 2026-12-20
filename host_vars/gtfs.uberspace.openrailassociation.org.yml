@@ -10,6 +10,7 @@ uberspace_authorized_keys:
       key_options: 'restrict,command="/home/{{ uberspace_user }}/icinga-check.sh"'
     - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ5RTT6jytKoRRTYSsE4+23rYdgYcDNxjCyPUtQ0tIe+ maxtkc@maxt480m"
     - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINBKgRZ3IXtOM2ob7drzqTPify6byzTqndFycoknbG9d gtfs-zone-editor-deploy" # existing SSH key
+    - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBtxnWk5u5YqCybXkbfs+rXkI/fOVZ269dd1ZmYjIfv6 gtfs-zone-homepage-deploy"
   from_files:
     - file: github-deploy_ed25519
 
