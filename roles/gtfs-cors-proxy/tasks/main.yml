@@ -1,0 +1,51 @@
+---
+- name: Ensure this is an Uberspace 8 host (the service is a systemd user unit)
+  ansible.builtin.assert:
+    that: ansible_distribution == "Archlinux"
+    fail_msg: "The gtfs-cors-proxy role is written for Uberspace 8 (systemd user units)."
+    quiet: true
+
+# The setup role removes every domain that is not listed
+- name: Ensure the web domain is managed by the setup role
+  ansible.builtin.assert:
+    that: gtfscorsproxy_web_domain in (uberspace_web_domains | default([]))
+    fail_msg: "{{ gtfscorsproxy_web_domain }} must be listed in uberspace_web_domains"
+    quiet: true
+
+- name: Ensure the cors-proxy and systemd user directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ gtfscorsproxy_dir }}"
+    - "{{ ansible_env.HOME }}/.config/systemd/user"
+
+- name: Download the cors-proxy at its pinned commit
+  ansible.builtin.get_url:
+    url: "{{ gtfscorsproxy_url }}"
+    dest: "{{ gtfscorsproxy_dir }}/server.mjs"
+    checksum: "sha256:{{ gtfscorsproxy_sha256 }}"
+    mode: "0644"
+  notify: Restart cors-proxy
+
+- name: Deploy the cors-proxy systemd user unit
+  ansible.builtin.template:
+    src: cors-proxy.service.j2
+    dest: "{{ ansible_env.HOME }}/.config/systemd/user/cors-proxy.service"
+    mode: "0644"
+  notify: Restart cors-proxy
+
+- name: Enable and start cors-proxy
+  ansible.builtin.systemd_service:
+    name: cors-proxy
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# shortcut: never reports a change; --force makes it idempotent
+- name: Create web backend for {{ gtfscorsproxy_web_domain }}
+  ansible.builtin.command:
+    cmd: "uberspace web backend add {{ gtfscorsproxy_web_domain }}/ PORT {{ gtfscorsproxy_port }} --force --wait --nospinner"
+  changed_when: false

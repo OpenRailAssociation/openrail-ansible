@@ -18,6 +18,7 @@ uberspace_web_domains:
   - gtfs.zone
   - www.gtfs.zone
   - edit.gtfs.zone
+  - cors.gtfs.zone
   - diff.gtfs.zone
   - sites.gtfs.zone
   - viz.rt.gtfs.zone

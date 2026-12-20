@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+[Unit]
+Description=CORS proxy for {{ gtfscorsproxy_web_domain }}
+
+[Service]
+ExecStart=/usr/bin/node {{ gtfscorsproxy_dir }}/server.mjs
+Environment=PORT={{ gtfscorsproxy_port }}
+Environment=HOST={{ gtfscorsproxy_bind }}
+Environment="ALLOWED_ORIGINS={{ gtfscorsproxy_allowed_origins | join(',') }}"
+Environment=MAX_BYTES={{ gtfscorsproxy_max_bytes }}
+Environment=RATE_LIMIT={{ gtfscorsproxy_rate_limit }}
+Environment=PROXY_HOPS={{ gtfscorsproxy_proxy_hops }}
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
