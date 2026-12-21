@@ -30,7 +30,10 @@ uberspace_mail_domains:
 uberspace_mail_accounts:
   - address: "inquiry@gtfs.zone"
     password: "{{ uberspace_mail_inquiry_password }}"
+    forwards: ["{{ uberspace_mail_inquiry_forward_to }}"]
   - address: "max@gtfs.zone"
     alias_of: "inquiry@gtfs.zone"
   - address: "maxtkc@gtfs.zone"
+    alias_of: "inquiry@gtfs.zone"
+  - address: "info@gtfs.zone"
     alias_of: "inquiry@gtfs.zone"
