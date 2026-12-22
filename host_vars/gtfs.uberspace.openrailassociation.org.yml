@@ -10,14 +10,12 @@ uberspace_authorized_keys:
       key_options: 'restrict,command="/home/{{ uberspace_user }}/icinga-check.sh"'
     - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ5RTT6jytKoRRTYSsE4+23rYdgYcDNxjCyPUtQ0tIe+ maxtkc@maxt480m"
     - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINBKgRZ3IXtOM2ob7drzqTPify6byzTqndFycoknbG9d gtfs-zone-editor-deploy" # existing SSH key
-    - key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBtxnWk5u5YqCybXkbfs+rXkI/fOVZ269dd1ZmYjIfv6 gtfs-zone-homepage-deploy"
   from_files:
     - file: github-deploy_ed25519
 
 uberspace_web_domains:
   - gtfs.uberspace.openrailassociation.org
   - gtfs.zone
-  - www.gtfs.zone
   - edit.gtfs.zone
   - cors.gtfs.zone
   - diff.gtfs.zone
@@ -25,11 +23,6 @@ uberspace_web_domains:
   - viz.rt.gtfs.zone
   - accuracy.rt.gtfs.zone
   - manage.rt.gtfs.zone
-
-# www.gtfs.zone shares the homepage's directory; its .htaccess redirects to the apex
-uberspace_web_directories:
-  www.gtfs.zone:
-    link: gtfs.zone
 
 uberspace_mail_domains:
   - gtfs.zone
