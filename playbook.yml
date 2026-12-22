@@ -63,6 +63,15 @@
       when:
         - web_preview_github_token | default('') | length > 0
 
+    - name: Set up the gtfs.zone CORS proxy
+      include_role:
+        name: gtfs-cors-proxy
+        apply:
+          tags: gtfs-cors-proxy
+      tags:
+        - gtfs-cors-proxy
+      when: inventory_hostname in groups["gtfs_cors_proxy"]
+
     - name: Set up Calendar Orga
       include_role:
         name: calendar-orga

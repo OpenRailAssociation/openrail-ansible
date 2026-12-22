@@ -17,6 +17,7 @@ uberspace_web_domains:
   - gtfs.uberspace.openrailassociation.org
   - gtfs.zone
   - edit.gtfs.zone
+  - cors.gtfs.zone
   - diff.gtfs.zone
   - sites.gtfs.zone
   - viz.rt.gtfs.zone

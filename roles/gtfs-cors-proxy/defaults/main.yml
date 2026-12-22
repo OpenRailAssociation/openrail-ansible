@@ -1,0 +1,35 @@
+---
+# CORS proxy for cors.gtfs.zone (https://github.com/gtfs-zone/gtfs-zone-infra, cors-proxy/) on an
+# Uberspace 8 host, run as a systemd user service behind a web backend. It is one Node file with
+# no dependencies, fetched from a pinned commit and checked against its SHA-256.
+#
+# The domain must also be listed in uberspace_web_domains.
+
+gtfscorsproxy_commit: f3c6a12306abd4f1f3980dddfc8a9f6f4e36b710
+gtfscorsproxy_sha256: 9759c5ea7e0a9ab44b4a3b2fbcb146b136ffc1c2e98344278220773c4fe4c6fb
+gtfscorsproxy_url: >-
+  https://raw.githubusercontent.com/gtfs-zone/gtfs-zone-infra/{{ gtfscorsproxy_commit }}/cors-proxy/server.mjs
+
+gtfscorsproxy_web_domain: cors.gtfs.zone
+gtfscorsproxy_dir: "{{ ansible_env.HOME }}/cors-proxy"
+gtfscorsproxy_port: 8180
+gtfscorsproxy_bind: "0.0.0.0"
+
+# Browser origins allowed to use the proxy. "*" matches one host label, ":*" any port.
+gtfscorsproxy_allowed_origins:
+  - https://edit.gtfs.zone
+  - https://viz.rt.gtfs.zone
+  - https://accuracy.rt.gtfs.zone
+  - https://manage.rt.gtfs.zone
+  - https://diff.gtfs.zone
+  - https://sites.gtfs.zone
+  - https://globe.gtfs.zone
+  - https://oragtfs.uber.space
+  - http://localhost:*
+  - http://127.0.0.1:*
+
+# Largest body passed through, and requests per client IP per minute
+gtfscorsproxy_max_bytes: 524288000
+gtfscorsproxy_rate_limit: 120
+# Proxies in front of the service that append to X-Forwarded-For
+gtfscorsproxy_proxy_hops: 1
